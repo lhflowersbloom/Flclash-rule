@@ -1,11 +1,11 @@
 # FlClash 手机端配置 · 去广告优先
 
 > 一份 YAML，解决四件事：**拦截广告、少误杀、常用服务分流、手机端省电。**
-> 适配 FlClash（Android / iOS）以及任意 Mihomo / Clash Meta 内核客户端。
+> 适配 FlClash（Android / 桌面端）以及任意 Mihomo / Clash Meta 内核客户端（iOS 可用 Stash / Clash Mi 等）。
 
 | 内核要求 | 规则集格式 | 校验状态 |
 |---|---|---|
-| Mihomo ≥ 1.19（FlClash ≥ 0.8.85） | `mrs` 二进制 | Mihomo v1.19.14 实测通过 |
+| Mihomo ≥ 1.19（FlClash ≥ 0.8.85） | 主体 `mrs` 二进制 + `ads-app` 文本 | Mihomo v1.19.14 实测通过 |
 
 ## 目录
 
@@ -29,10 +29,10 @@
 
 | 优先级 | 目标 | 实现方式 |
 |---|---|---|
-| 1 | **去广告** | anti-AD + AWAvenue + geosite 广告分类三层叠加，统一送进 `REJECT` |
+| 1 | **去广告** | DustinWin（含 anti-AD）+ AWAvenue + geosite + ACL4SSR 应用净化四层叠加，统一送进 `REJECT` |
 | 2 | **不误杀** | 关键 App 白名单前置；广告拦截可一键旁路，无需改文件 |
-| 3 | **能分流** | 只保留高频组：AI、流媒体、Google、Telegram、微软、TikTok、地区池 |
-| 4 | **省电省内存** | 规则集全部 `mrs` 格式、懒测速、关闭进程匹配 |
+| 3 | **能分流** | 只保留高频组：AI、流媒体、Google、Telegram、微软、TikTok、地区池（含台湾及其他兜底） |
+| 4 | **省电省内存** | 规则集主体采用 `mrs` 格式、懒测速、关闭进程匹配 |
 
 **适合**：日常刷 App，主要想清掉开屏、信息流、Banner 广告，顺带科学上网。
 
@@ -116,7 +116,7 @@ https://fastly.jsdelivr.net/gh/lhflowersbloom/Flclash-rule@main/config-rule.yaml
 
 | 规则集 | 上游 | 覆盖重点 | 规则数 |
 |---|---|---|---|
-| `ads-anti` | [anti-AD](https://github.com/privacy-protection-tools/anti-AD)（DustinWin 的 mrs 镜像） | **中文站点 / 国内 App 广告**（主力） | 约 10.6 万 |
+| `ads-anti` | [DustinWin/ruleset_geodata](https://github.com/DustinWin/ruleset_geodata) `ads.mrs`（合并含 [anti-AD](https://github.com/privacy-protection-tools/anti-AD)） | **中文站点 / 国内 App 广告**（主力） | 约 10.6 万 |
 | `ads-awa` | [AWAvenue-Ads-Rule](https://github.com/TG-Twilight/AWAvenue-Ads-Rule) | App 开屏、信息流、广告 SDK 补充 | 约 970 |
 | `ads-meta` | [MetaCubeX geosite](https://github.com/MetaCubeX/meta-rules-dat) `category-ads-all` | 国际广告 / 追踪域名兜底 | 约 900 |
 | `ads-app` | [ACL4SSR](https://github.com/ACL4SSR/ACL4SSR) `BanProgramAD`（应用净化） | 国内 App 内广告：开屏、激励视频、广点通素材 | 约 1000 |
@@ -132,7 +132,7 @@ https://fastly.jsdelivr.net/gh/lhflowersbloom/Flclash-rule@main/config-rule.yaml
 
 ### App 内广告为什么拦不干净
 
-层配置只能按**域名**拦，而国内很多 App 的广告是和内容共用一个接口下发的，域名层无法区分。以酷安为例，实测过的事实：
+规则层配置只能按**域名**拦，而国内很多 App 的广告是和内容共用一个接口下发的，域名层无法区分。以酷安为例，实测过的事实：
 
 ```text
 ad.coolapk.com / ads.coolapk.com / open.coolapk.com / adservice.coolapk.com  → 全部 NXDOMAIN（不存在）
@@ -159,8 +159,8 @@ api.coolapk.com / static.coolapk.com                                        → 
 ```text
 0. 兼容白名单（微信 / 支付宝 / 12306 / 风控验证码…）
 1. 私有地址与局域网
-2. 广告拦截（三层）
-3. 服务分流：AI / Google / YouTube·Netflix·Spotify / Telegram / TikTok / 微软 / OneDrive / GitHub / Apple
+2. 广告拦截（四层）
+3. 服务分流：AI / YouTube·Netflix·Spotify / Google / Telegram / TikTok / 微软 / OneDrive / GitHub / Apple
 4. 地域兜底：非中国域名 → 代理；中国域名与 IP → 直连
 5. 剩余流量 → 🐟 漏网之鱼
 ```
@@ -172,18 +172,18 @@ api.coolapk.com / static.coolapk.com                                        → 
 | `🚀 节点选择` | 手动 | `⚡ 自动选择` | 全局出口 |
 | `⚡ 自动选择` | 自动测速 | — | 全部节点中择优，懒测速省电 |
 | `🛡️ 广告拦截` | 手动 | `REJECT` | 拦截总开关 |
-| `🤖 AI 服务` | 手动 | `🚀 节点选择` | ChatGPT / Claude / Gemini 等，可手动指定美国 |
-| `📺 国际流媒体` | 手动 | `🚀 节点选择` | YouTube / Netflix / Spotify，可手动指定香港 |
+| `🤖 AI 服务` | 手动 | `🚀 节点选择` | ChatGPT / Claude / Gemini 等，可手动指定美国 / 台湾 |
+| `📺 国际流媒体` | 手动 | `🚀 节点选择` | YouTube / Netflix / Spotify，可手动指定香港 / 台湾 |
 | `🍀 Google` | 手动 | `🚀 节点选择` | 搜索、Play 服务、登录链路 |
-| `📲 Telegram` | 手动 | `🚀 节点选择` | 想固定地区时手动选香港 / 新加坡 |
-| `🎵 TikTok` | 手动 | `🚀 节点选择` | 需手动切到 US / SG 节点 |
+| `📲 Telegram` | 手动 | `🚀 节点选择` | 想固定地区时手动选香港 / 台湾 / 新加坡 |
+| `🎵 TikTok` | 手动 | `🚀 节点选择` | 需手动切到 US / TW / SG 节点 |
 | `Ⓜ️ 微软服务` | 手动 | 直连 | 微软、OneDrive、Xbox |
 | `🐟 漏网之鱼` | 手动 | 节点选择 | 未命中任何规则的流量 |
-| `🇭🇰 🇯🇵 🇸🇬 🇺🇸` 节点池 | 手动 | 自动归类 | 按节点名关键词自动分组 |
+| `🇭🇰 🇹🇼 🇯🇵 🇸🇬 🇺🇸 🌍` 节点池 | 手动 | 自动归类 | 按节点名自动分组，其余节点归入 `🌍 其他节点` |
 
 > **服务组默认都指向 `🚀 节点选择`**，而不是某个地区组。原因是：机场如果没有该地区节点，地区组会是空的，指向它的服务就会直接断掉。需要固定地区时手动切一下即可。
 >
-> 地区分组依赖**节点名称关键词**（香港 / HK、日本 / JP、新加坡 / SG、美国 / US…）。
+> 地区分组依赖**节点名称关键词**（香港 / HK、台湾 / TW、日本 / JP、新加坡 / SG、美国 / US…），未匹配到这五个地区的节点会自动归入 `🌍 其他节点`。
 > 机场命名不含这些词时，节点进不了对应分组 —— 按[自定义](#自定义)改成你的关键词即可。
 
 ---
@@ -202,15 +202,15 @@ api.coolapk.com / static.coolapk.com                                        → 
 
 ### 添加自己的广告域名
 
-1. 把域名写入 `my-ad.yaml`：
+1. 把域名写入 `my-ad.yaml`（`+.` 前缀表示匹配该域名及其所有子域名）：
 
 ```yaml
 payload:
-  - "ads.example.com"
-  - "tracker.example.net"
+  - "+.ads.example.com"
+  - "+.tracker.example.net"
 ```
 
-2. 在 `config-rule.yaml` 的 `rule-providers` 中取消这行注释：
+2. 在 `config-rule.yaml` 的 `rule-providers` 中取消这行注释（非本仓库作者请换成自己 Fork 的 URL，或改 `type: file, path: ./my-ad.yaml` 使用本地文件）：
 
 ```yaml
   ads-custom: {<<: *domain, format: yaml, url: "https://fastly.jsdelivr.net/gh/lhflowersbloom/Flclash-rule@main/my-ad.yaml", path: ./ruleset/ads-custom.yaml}
@@ -252,7 +252,7 @@ payload:
 已预置的白名单，覆盖最常见的几处误杀：
 
 ```text
-微信 / 微信支付：weixin.qq.com、res.wx.qq.com、wechat.com、tenpay.com、wechatpay.com、mmbiz.qpic.cn
+微信 / 微信支付：weixin.qq.com、res.wx.qq.com、wechat.com、tenpay.com、wechatpay.com、mmbiz.qpic.cn、mmbiz.qlogo.cn
 支付宝：alipay.com、alipayobjects.com
 其他：mybank.cn、12306.cn
 风控与人机验证：online-metrix.net、hcaptcha.com、challenges.cloudflare.com
@@ -266,7 +266,7 @@ payload:
 
 | 设计 | 原因 |
 |---|---|
-| 规则集全部 `mrs`（二进制） | 相比 `.yaml` / `.list` 文本规则，加载更快、内存占用低一个量级 |
+| 规则集主体采用 `mrs`（二进制） | 相比 `.yaml` / `.list` 文本规则，加载更快、内存占用低一个量级（仅 `ads-app` 为文本规则） |
 | `find-process-mode: "off"` | 手机端按进程匹配收益有限，却要常驻扫描，关掉更省电 |
 | `lazy: true` 懒测速 | 只有真正用到某个组时才测速，避免后台反复打点 |
 | `interval: 86400` | 规则集每天更新一次足够，减少启动与切换时的等待 |
@@ -275,7 +275,7 @@ payload:
 
 > 想进一步减负：把 `ads-anti` 换成更小的源，或在 `rules` 里注释掉 `ads-awa` / `ads-meta`。
 >
-> 若你的网络访问不了 jsDelivr 直连，把 `rule-anchor` 里的 `proxy: DIRECT` 改成 `proxy: 🚀 节点选择`。
+> 若你的网络访问不了 jsDelivr 直连，把 `rule-anchor` 和 `ads-app` 里的 `proxy: DIRECT` 改成 `proxy: 🚀 节点选择`。
 
 ---
 
@@ -318,7 +318,7 @@ DNS failed / context deadline exceeded                                   → 节
 A：订阅没改成自己的链接，或者订阅不是 Clash 格式。改 `Airport1.url` 后重新「更新订阅」。
 
 **Q：规则集一直更新失败？**
-A：全部规则集走 `fastly.jsdelivr.net`，国内一般可直连。若所在网络访问不了，把 URL 里的 `fastly.jsdelivr.net` 换成 `cdn.jsdelivr.net`；仍失败就把 `rule-anchor` 里的 `proxy: DIRECT` 改成 `proxy: 🚀 节点选择`，让规则集走代理下载。
+A：全部规则集走 `fastly.jsdelivr.net`，国内一般可直连。若所在网络访问不了，把 URL 里的 `fastly.jsdelivr.net` 换成 `cdn.jsdelivr.net`；仍失败就把 `rule-anchor` 和 `ads-app` 里的 `proxy: DIRECT` 改成 `proxy: 🚀 节点选择`，让规则集走代理下载。
 
 **Q：广告还在？**
 A：依次确认三件事：① `🛡️ 广告拦截` 是 `REJECT`；② 规则集已成功更新；③ 该 App 的广告是否走 IP 硬编码或自带 DoH —— 这类 DNS 层拦不住，任何 Clash 配置都一样。看日志能确认域名有没有命中。
@@ -330,10 +330,10 @@ A：按[误杀排查](#误杀排查)走一遍。临时解法是把 `🛡️ 广�
 A：默认关闭了进程匹配（`find-process-mode: "off"`）以省电。需要时改成 `strict`，再写 `PROCESS-NAME,包名,策略组`。注意 Android 上部分应用读不到进程名，效果因系统而异。
 
 **Q：iPhone 能用吗？**
-A：可以。FlClash / Clash Meta 系客户端导入同一份配置；客户端不支持 TUN 时改由系统 VPN 接管，规则不变。
+A：可以。FlClash 目前没有官方 iOS 版，但 iOS 端支持 Mihomo / Clash Meta 配置的客户端（如 Stash、Clash Mi 等）可以直接导入同一份配置；客户端不支持 TUN 时改由系统 VPN 接管，规则不变。
 
 **Q：这份配置校验过吗？**
-A：是。用 **Mihomo Meta v1.19.14** 实测：`mihomo -t` 校验通过，23 个规则集全部下载解析成功（含 10.6 万条广告域名），实际请求在 `REJECT`、`DIRECT` 与各服务组的命中均符合预期。
+A：是。用 **Mihomo Meta v1.19.14** 实测：`mihomo -t` 校验通过，24 个规则集全部下载解析成功（含 10.6 万条广告域名），实际请求在 `REJECT`、`DIRECT` 与各服务组的命中均符合预期。
 
 ---
 

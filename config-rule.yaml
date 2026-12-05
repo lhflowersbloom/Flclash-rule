@@ -2,7 +2,7 @@
 # FlClash 手机端配置 · 去广告优先（Mihomo 内核）
 # ----------------------------------------------------------------
 # 设计目标：广告拦截 > 分流，兼顾省电、低内存、少误杀
-# 适用：FlClash（Android / iOS）、Clash Meta / Mihomo 内核客户端
+# 适用：FlClash（Android / 桌面端）、Clash Meta / Mihomo 内核客户端（iOS 可用 Stash / Clash Mi 等）
 #
 # 使用前只需要改一个地方：
 #   proxy-providers → Airport1 → url 换成你自己的机场订阅
@@ -60,7 +60,7 @@ profile:
 dns:
   enable: true
   ipv6: false
-  listen: 0.0.0.0:1053
+  listen: 127.0.0.1:1053
   enhanced-mode: fake-ip
   fake-ip-range: 198.18.0.1/16
   fake-ip-filter-mode: blacklist
@@ -126,15 +126,17 @@ proxy-groups:
     proxies:
       - ⚡ 自动选择
       - 🇭🇰 香港节点
+      - 🇹🇼 台湾节点
       - 🇯🇵 日本节点
       - 🇸🇬 新加坡节点
       - 🇺🇸 美国节点
+      - 🌍 其他节点
       - DIRECT
 
   - name: ⚡ 自动选择
     type: url-test
     include-all: true
-    exclude-filter: "(?i)(剩余|流量|到期|过期|套餐|官网|客服|订阅|重置|Traffic|Expire|Website|Plan|DIRECT|REJECT)"
+    exclude-filter: &exclude-info "(?i)(剩余|流量|到期|过期|套餐|官网|客服|订阅|重置|Traffic|Expire|Website|Plan|DIRECT|REJECT)"
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 50
@@ -154,8 +156,10 @@ proxy-groups:
     proxies:
       - 🚀 节点选择
       - 🇺🇸 美国节点
+      - 🇹🇼 台湾节点
       - 🇯🇵 日本节点
       - 🇸🇬 新加坡节点
+      - 🌍 其他节点
       - ⚡ 自动选择
 
   - name: 📺 国际流媒体
@@ -163,34 +167,42 @@ proxy-groups:
     proxies:
       - 🚀 节点选择
       - 🇭🇰 香港节点
+      - 🇹🇼 台湾节点
       - 🇯🇵 日本节点
       - 🇸🇬 新加坡节点
       - 🇺🇸 美国节点
+      - 🌍 其他节点
 
   - name: 🍀 Google
     type: select
     proxies:
       - 🚀 节点选择
       - 🇭🇰 香港节点
+      - 🇹🇼 台湾节点
       - 🇯🇵 日本节点
       - 🇸🇬 新加坡节点
       - 🇺🇸 美国节点
+      - 🌍 其他节点
 
   - name: 📲 Telegram
     type: select
     proxies:
       - 🚀 节点选择
       - 🇭🇰 香港节点
+      - 🇹🇼 台湾节点
       - 🇸🇬 新加坡节点
       - 🇯🇵 日本节点
+      - 🌍 其他节点
 
   - name: 🎵 TikTok
     type: select
     proxies:
       - 🚀 节点选择
       - 🇺🇸 美国节点
+      - 🇹🇼 台湾节点
       - 🇸🇬 新加坡节点
       - 🇯🇵 日本节点
+      - 🌍 其他节点
 
   - name: Ⓜ️ 微软服务
     type: select
@@ -198,6 +210,7 @@ proxy-groups:
       - DIRECT
       - 🚀 节点选择
       - 🇭🇰 香港节点
+      - 🇹🇼 台湾节点
       - 🇯🇵 日本节点
 
   - name: 🐟 漏网之鱼
@@ -211,23 +224,32 @@ proxy-groups:
   - name: 🇭🇰 香港节点
     type: select
     include-all: true
-    exclude-filter: "(?i)(剩余|流量|到期|过期|套餐|官网|客服|订阅|重置|Traffic|Expire|Website|Plan|DIRECT|REJECT)"
-    filter: "(?i)(香港|港|hk|hong ?kong|🇭🇰)"
+    exclude-filter: *exclude-info
+    filter: "(?i)(香港|港|(?:^|[^a-z])hkg?(?:[^a-z]|$)|hong ?kong|🇭🇰)"
+  - name: 🇹🇼 台湾节点
+    type: select
+    include-all: true
+    exclude-filter: *exclude-info
+    filter: "(?i)(台湾|台灣|台北|高雄|台中|彰化|新北|(?:^|[^a-z])twn?(?:[^a-z]|$)|taiwan|taipei|🇹🇼)"
   - name: 🇯🇵 日本节点
     type: select
     include-all: true
-    exclude-filter: "(?i)(剩余|流量|到期|过期|套餐|官网|客服|订阅|重置|Traffic|Expire|Website|Plan|DIRECT|REJECT)"
-    filter: "(?i)(日本|东京|大阪|jp|japan|tokyo|osaka|🇯🇵)"
+    exclude-filter: *exclude-info
+    filter: "(?i)(日本|东京|大阪|(?:^|[^a-z])jpn?(?:[^a-z]|$)|japan|tokyo|osaka|🇯🇵)"
   - name: 🇸🇬 新加坡节点
     type: select
     include-all: true
-    exclude-filter: "(?i)(剩余|流量|到期|过期|套餐|官网|客服|订阅|重置|Traffic|Expire|Website|Plan|DIRECT|REJECT)"
-    filter: "(?i)(新加坡|狮城|sg|singapore|🇸🇬)"
+    exclude-filter: *exclude-info
+    filter: "(?i)(新加坡|狮城|(?:^|[^a-z])sgp?(?:[^a-z]|$)|singapore|🇸🇬)"
   - name: 🇺🇸 美国节点
     type: select
     include-all: true
-    exclude-filter: "(?i)(剩余|流量|到期|过期|套餐|官网|客服|订阅|重置|Traffic|Expire|Website|Plan|DIRECT|REJECT)"
-    filter: "(?i)(美国|洛杉矶|圣何塞|西雅图|达拉斯|硅谷|us|united ?states|america|los ?angeles|san ?jose|seattle|dallas|🇺🇸)"
+    exclude-filter: *exclude-info
+    filter: "(?i)(美国|洛杉矶|圣何塞|西雅图|达拉斯|硅谷|(?:^|[^a-z])usa?(?:[^a-z]|$)|united ?states|america|los ?angeles|san ?jose|seattle|dallas|🇺🇸)"
+  - name: 🌍 其他节点
+    type: select
+    include-all: true
+    exclude-filter: "(?i)(剩余|流量|到期|过期|套餐|官网|客服|订阅|重置|Traffic|Expire|Website|Plan|DIRECT|REJECT|香港|港|台湾|台灣|台北|高雄|台中|彰化|新北|日本|东京|大阪|新加坡|狮城|美国|洛杉矶|圣何塞|西雅图|达拉斯|硅谷|(?:^|[^a-z])(hkg?|twn?|jpn?|sgp?|usa?)(?:[^a-z]|$)|hong ?kong|taiwan|taipei|japan|tokyo|osaka|singapore|united ?states|america|los ?angeles|san ?jose|seattle|dallas|🇭🇰|🇹🇼|🇯🇵|🇸🇬|🇺🇸)"
 
 # ================= 规则（顺序即优先级，从上到下） =================
 rules:
@@ -255,15 +277,17 @@ rules:
   - RULE-SET,private-ip,DIRECT,no-resolve
 
   # ---- 2. 广告拦截（核心，交给 🛡️ 广告拦截 组统一控制）----
-  - RULE-SET,ads-anti,🛡️ 广告拦截      # anti-AD：中文站点 / 国内 App 广告主力
+  - RULE-SET,ads-anti,🛡️ 广告拦截      # DustinWin 广告合并集（含 anti-AD）：中文站点 / 国内 App 广告主力
   - RULE-SET,ads-awa,🛡️ 广告拦截       # AWAvenue：App 开屏、信息流广告补充
   - RULE-SET,ads-meta,🛡️ 广告拦截      # Mihomo 官方 geosite 广告分类
   - RULE-SET,ads-app,🛡️ 广告拦截       # 国内 App 内广告（ACL4SSR 应用净化，含开屏/激励视频 SDK）
+  # - RULE-SET,ads-custom,🛡️ 广告拦截  # 启用自定义 my-ad.yaml 时取消此行注释
 
   # ---- 3. 服务分流 ----
   - RULE-SET,ai-domain,🤖 AI 服务
-  - RULE-SET,google-domain,🍀 Google
+  # YouTube 必须排在 Google 前面（geosite/google 已包含 youtube.com / googlevideo）
   - RULE-SET,youtube-domain,📺 国际流媒体
+  - RULE-SET,google-domain,🍀 Google
   - RULE-SET,netflix-domain,📺 国际流媒体
   - RULE-SET,spotify-domain,📺 国际流媒体
   - RULE-SET,telegram-domain,📲 Telegram
@@ -279,7 +303,8 @@ rules:
   # ---- 4. 地域兜底：境外走代理，境内直连 ----
   - RULE-SET,proxy-domain,🚀 节点选择
   - RULE-SET,cn-domain,DIRECT
-  - RULE-SET,cn-ip,DIRECT,no-resolve
+  # fake-ip 下不加 no-resolve，让未收录在 cn-domain 的小众国内域名也能按真实 IP 直连
+  - RULE-SET,cn-ip,DIRECT
 
   # ---- 5. 全部未命中 ----
   - MATCH,🐟 漏网之鱼
@@ -299,6 +324,7 @@ rule-providers:
   # 国内 App 内广告：ACL4SSR「应用净化」清单（classical 文本），补充 mrs 集合没覆盖的 App SDK
   ads-app: {type: http, interval: 86400, behavior: classical, format: text, proxy: DIRECT, url: "https://fastly.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/BanProgramAD.list", path: ./ruleset/ads-app.list}
   # 自定义补充清单（可选）：把自己的域名写进 my-ad.yaml 后，取消下面这行和 rules 里对应规则的注释
+  # 注意：若是其他人使用，请把 URL 换成自己 Fork 的仓库地址；或改成本地文件（type: file, path: ./my-ad.yaml）
   # ads-custom: {<<: *domain, format: yaml, url: "https://fastly.jsdelivr.net/gh/lhflowersbloom/Flclash-rule@main/my-ad.yaml", path: ./ruleset/ads-custom.yaml}
 
   # ---- 网络 / DNS ----

@@ -10,13 +10,17 @@
 #   4. 保存 → 下拉刷新订阅 → 生效。
 #
 # 说明：
-#   - 只写域名后缀（example.com 会连子域名一起拦截）；
+#   - 对应 Mihomo behavior: domain 格式：
+#     "+.example.com" → 拦截 example.com 及所有子域名（推荐）；
+#     "example.com"   → 仅精确匹配根域名本身，不拦子域名；
 #   - 不要写 http://、不要带路径、不要写通配符 *；
+#   - 非仓库作者请把 config-rule.yaml 里 ads-custom 的 URL 换成自己的 Fork，
+#     或改为本地文件（type: file, path: ./my-ad.yaml）；
 #   - 改完记得在 FlClash 里"更新规则集"或重新激活配置。
 # ================================================================
 
 payload:
   # 示例（占位用，可整行删除）：
-  # - "ads.example.com"
-  # - "tracker.example.net"
-  - "ad.doubleclick.net"
+  # - "+.ads.example.com"
+  # - "+.tracker.example.net"
+  - "+.ad.doubleclick.net"
