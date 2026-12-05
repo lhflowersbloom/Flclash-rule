@@ -46,7 +46,6 @@ log-level: warning
 ipv6: false
 unified-delay: true
 tcp-concurrent: true
-global-client-fingerprint: chrome
 keep-alive-idle: 600
 keep-alive-interval: 15
 # 手机端建议关闭进程匹配：省电、省内存；需要按 App 分流时再改成 strict
