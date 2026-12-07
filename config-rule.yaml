@@ -291,9 +291,10 @@ rules:
   - RULE-SET,spotify-domain,📺 国际流媒体
   - RULE-SET,telegram-domain,📲 Telegram
   - RULE-SET,tiktok-domain,🎵 TikTok
+  # GitHub 必须排在 Microsoft 前面（geosite/microsoft 已包含 github.com 等域名）
+  - RULE-SET,github-domain,🚀 节点选择
   - RULE-SET,onedrive-domain,Ⓜ️ 微软服务
   - RULE-SET,microsoft-domain,Ⓜ️ 微软服务
-  - RULE-SET,github-domain,🚀 节点选择
   - RULE-SET,apple-domain,DIRECT
   - RULE-SET,google-ip,🍀 Google,no-resolve
   - RULE-SET,netflix-ip,📺 国际流媒体,no-resolve

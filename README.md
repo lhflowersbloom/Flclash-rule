@@ -53,7 +53,7 @@
 0. 兼容白名单（微信 / 支付宝 / 12306 / 风控验证码…）
 1. 私有地址与局域网（DIRECT）
 2. 广告拦截（4 层 → 🛡️ 广告拦截）
-3. 服务分流：AI / YouTube·Netflix·Spotify / Google / Telegram / TikTok / 微软·OneDrive / GitHub / Apple
+3. 服务分流：AI / YouTube·Netflix·Spotify / Google / Telegram / TikTok / GitHub / 微软·OneDrive / Apple
 4. 地域兜底：非中国域名 → 代理；中国域名与 IP → 直连
 5. 剩余流量 → 🐟 漏网之鱼
 ```
